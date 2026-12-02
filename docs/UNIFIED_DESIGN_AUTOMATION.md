@@ -8,7 +8,7 @@ Existing sources of truth:
 
 - BIMfabrik: `styles/tokens.css`, `docs/DESIGN_SYSTEM.md` and existing shadcn registry. The current blue/neutral corporate style is unchanged.
 - ZREE: `design/zree.json`, initially grounded in `BIMfabrik/zree_web/assets/styles.css` and its existing ZREE mark. ZREE's website uses cream (`#f4f5ef`), evergreen (`#203b30`) and lime (`#d4efab`). The generated dark variant is a semantic extension, **not** a mandate to recolor existing games.
-- Platform conventions: Apple Human Interface Guidelines for SwiftUI/iOS/tvOS, real input modes and accessibility; Unity/UGUI or UI Toolkit for games; Godot themes for Godot projects.
+- Platform conventions: Apple Human Interface Guidelines for SwiftUI/iOS/tvOS, real input modes and accessibility; Unity/UGUI or UI Toolkit for games.
 
 ## Natural-language contract
 
@@ -63,7 +63,17 @@ Do not run `init` if `.ui-system.json` already exists. Hand-edited app UI, scene
 | React, static web | `ui-system/generated/theme.css` | Load CSS, set `<html data-ds-brand="...">`, use `var(--ds-*)`; keep semantic HTML, layout and copy product-owned |
 | SwiftUI | `DesignSystem/Generated/CorporateDesignTokens.swift` | Add to the app's Xcode target or Swift package; use colors in brand-specific elements; use native system controls where appropriate |
 | Unity (preferred) | Git-pinned `com.zree.ui`: `Runtime/Scripts` and `Runtime/Styles` | Reuse package controls/UXML/USS; add project-owned Unity Assistant instructions, bind real gameplay, preserve scene/prefab GUIDs. Legacy standalone `designctl` output is for non-UPM consumers only |
-| Godot | `addons/zree_ui/generated/design_tokens.json` | Load JSON into a real Godot Theme/Control adapter, without changing gameplay |
+
+### Retired Godot consumers
+
+Active adapters are `web`, `swiftui` and `unity`; games use Unity. Godot token
+generation and consumer sync are retired. `init --platform godot` and `sync`
+with a Godot consumer config return exit code 2 before writing files, including
+when sync uses `--check`. Existing configs, lock files and generated assets stay
+unchanged. Preserve legacy source and historical archived documentation when
+migrating the actual game to Unity. Changing a config's platform field does not
+convert gameplay or scenes; enroll the actual Unity project using the UPM
+package described above.
 
 ### HUD contract
 
@@ -94,7 +104,7 @@ The receiver requires the consuming repo's GitHub Actions setting permitting the
 
 ## Existing deployment limits
 
-This foundation is an **implementation aid**, not a one-command compiler, store submission tool, or autonomous refactoring engine. Wiring real React/SwiftUI/Unity/Godot components and consumer workflow installation is a project-by-project integration step. Until a consumer has that integration, changing `design/zree.json` cannot physically update its HUD or website. Avoid claiming otherwise.
+This foundation is an **implementation aid**, not a one-command compiler, store submission tool, or autonomous refactoring engine. Wiring real React/SwiftUI/Unity components and consumer workflow installation is a project-by-project integration step. Until a consumer has that integration, changing `design/zree.json` cannot physically update its HUD or website. Avoid claiming otherwise.
 
 ## Unity-specific first-party package
 

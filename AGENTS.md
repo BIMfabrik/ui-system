@@ -45,10 +45,14 @@ colors remain governed by `styles/tokens.css`. ZREE colors originate from
 
 Generated adapter files are strictly token surfaces; never assume token
 sync automatically redesigns product-owned SwiftUI screens, Unity prefabs,
-Godot scenes or website copy. Maintain Apple-native interaction conventions,
+or website copy. Maintain Apple-native interaction conventions,
 true gameplay bindings, readable mobile layouts and visual consistency.
 Publish design changes via reviewable source-pinned consumer PRs. Do not
 create separate QA apps or add cosmetic approval waterfalls.
+
+Active adapters are web, SwiftUI and Unity. Games use Unity. Godot generation
+and consumer sync are retired; reject unsupported configs without writes and
+preserve historical archived documentation.
 
 Run `python3 -m unittest discover -s tests -p 'test_designctl.py' -v`
 for changes to the cross-platform token generator and its contract.

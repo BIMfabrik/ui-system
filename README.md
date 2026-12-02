@@ -115,7 +115,7 @@ See `docs/DESIGN_SYSTEM.md` and `AGENTS.md` before adding or changing components
 
 The existing CSS/shadcn package remains the web design authority. A portable identity
 layer now supports ZREE's actual corporate colors and generates **managed design tokens**
-for React/web, SwiftUI, Unity (C#/USS), and Godot. The consumer's app/UI code stays owned
+for React/web, SwiftUI and Unity (C#/USS). The consumer's app/UI code stays owned
 by its repository.
 
 Start with:
@@ -125,11 +125,15 @@ python3 scripts/designctl.py init --root ../your-app --name 'Your app' --brand z
 python3 scripts/designctl.py sync --root ../your-app --check
 ```
 
-Use `--platform swiftui`, `web` or `godot`; use
+The other supported adapters are `--platform swiftui` and `--platform web`; use
 `--surface product-site --platform web` for an editable sales/support page
 starter. Consult [Unified design automation](docs/UNIFIED_DESIGN_AUTOMATION.md)
 for natural-language creation/redesign workflows, Apple design requirements,
 game HUD integration, safety constraints and versioned cross-repo update PRs.
+
+Godot generation and consumer sync are retired. Existing Godot configs are
+rejected before any files are written. Preserve legacy game source when
+migrating the actual game to Unity; changing the config does not convert scenes.
 
 **Important:** generated tokens do not automatically replace existing game
 prefabs, native Xcode views or website product content. Enroll and bind each

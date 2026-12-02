@@ -22,7 +22,7 @@ ROLES = (
     "primary-foreground", "accent", "accent-foreground", "border",
     "muted-foreground", "success", "warning", "destructive",
 )
-PLATFORMS = ("web", "swiftui", "unity", "godot")
+PLATFORMS = ("web", "swiftui", "unity")
 SURFACES = ("app", "product-site", "game")
 
 
@@ -36,7 +36,8 @@ def validate_config(config: dict) -> None:
     if config.get("brand") not in ("zree", "bimfabrik"):
         raise ValueError("brand must be zree or bimfabrik")
     if config.get("platform") not in PLATFORMS:
-        raise ValueError(f"platform must be one of {', '.join(PLATFORMS)}")
+        raise ValueError(f"Unsupported platform {config.get('platform')!r}; "
+                         f"supported platforms: {', '.join(PLATFORMS)}")
     if config.get("surface") not in SURFACES:
         raise ValueError(f"surface must be one of {', '.join(SURFACES)}")
     if config["surface"] == "product-site" and config["platform"] != "web":
@@ -195,14 +196,6 @@ def render_uss(data: dict) -> str:
     return "\n".join(out)
 
 
-def render_godot(data: dict) -> str:
-    payload = {"generatedBy": IDENTITY, "brand": data["brand"],
-               "colors": {mode: {k: native_hex(data, mode, k) for k, v in roles.items() if k in ROLES}
-                          for mode, roles in data["colors"].items()},
-               "metrics": data["metrics"]}
-    return json.dumps(payload, indent=2) + "\n"
-
-
 def outputs(config: dict) -> dict[str, str]:
     data = profile(config["brand"])
     platform = config["platform"]
@@ -214,7 +207,8 @@ def outputs(config: dict) -> dict[str, str]:
         files = {"Assets/ZreeUI/Generated/CorporateDesignTokens.cs": render_unity_cs(data),
                  "Assets/ZreeUI/Generated/CorporateDesignTokens.uss": render_uss(data)}
     else:
-        files = {"addons/zree_ui/generated/design_tokens.json": render_godot(data)}
+        raise ValueError(f"Unsupported platform {platform!r}; "
+                         f"supported platforms: {', '.join(PLATFORMS)}")
     digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode("utf-8")).hexdigest()
     files[".ui-system.lock.json"] = json.dumps({"generatedBy": IDENTITY, "brand": data["brand"],
                                                     "sourceDigest": digest, "platform": platform},
@@ -330,7 +324,6 @@ h1 { font: 400 clamp(3.5rem, 9vw, 7rem)/1.04 Georgia, "Times New Roman", serif; 
 
 def init_consumer(args: argparse.Namespace) -> None:
     root = args.root.resolve()
-    root.mkdir(parents=True, exist_ok=True)
     config = {"schemaVersion": 1, "name": args.name.strip(), "brand": args.brand,
               "platform": args.platform, "surface": args.surface,
               "source": "BIMfabrik/ui-system"}
@@ -346,6 +339,7 @@ def init_consumer(args: argparse.Namespace) -> None:
     collisions = [rel for rel in expected if (root / rel).exists()]
     if collisions:
         raise ValueError("Refusing to overwrite pre-existing files: " + ", ".join(collisions))
+    root.mkdir(parents=True, exist_ok=True)
     config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     sync(root, check=False)
     if args.surface == "product-site":
